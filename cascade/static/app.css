@@ -1,0 +1,111 @@
+/* Dark, in the style of macOS: black and graphite surfaces, no outlines, system colors. */
+:root{
+  --bg:#000;--g1:#1C1C1E;--g2:#2C2C2E;--g3:#3A3A3C;--sep:rgba(255,255,255,.09);
+  --ink:#F5F5F7;--mute:#98989D;--dim:#636366;
+  --blue:#0A84FF;--green:#30D158;--orange:#FF9F0A;--red:#FF453A;
+  --font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',system-ui,'Segoe UI',Roboto,sans-serif;
+  --mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+button{font:inherit;font-size:15px;font-weight:600;height:38px;padding:0 16px;border-radius:10px;border:0;background:var(--g2);color:var(--ink);cursor:pointer;transition:filter .15s}
+button:hover{filter:brightness(1.15)}
+h1{margin:0;font-size:13px;font-weight:600;color:var(--mute)}
+
+/* left: the business column, scaled down so LittleHorse gets the room */
+#biz{zoom:.72;width:640px;flex:none;display:flex;flex-direction:column;padding:22px 28px;gap:10px;border-right:1px solid var(--sep);overflow-y:auto}
+.order{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:2px}.sub{color:var(--mute);font-size:16px}
+.sect{margin-top:8px;font-size:13px;font-weight:600;color:var(--mute)}
+#err{padding:11px 14px;border-radius:12px;background:rgba(255,69,58,.15);color:var(--red);font-weight:600;font-size:15px}
+#err[hidden],#down[hidden]{display:none}
+
+/* chat */
+#chat{height:255px;flex:none;display:flex;flex-direction:column;background:var(--g1);border-radius:14px;overflow:hidden}
+#chat .hd{display:flex;align-items:baseline;gap:10px;padding:10px 16px;border-bottom:1px solid var(--sep)}
+#chat .hd .nm{font-size:15px;font-weight:600}
+#chat .hd .sample{margin-left:auto;font-size:12px;color:var(--dim)}
+#log{flex:1;overflow-y:auto;padding:10px 16px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:360px;padding:9px 14px;border-radius:18px;font-size:16px;line-height:22px}
+.m.dana{align-self:flex-end;background:var(--blue);color:#fff}
+.m.assistant{align-self:flex-start;background:var(--g2)}
+.m .from{font-size:12px;font-weight:600;color:var(--mute);margin-bottom:2px}
+.m.card{border-radius:16px}
+.m.card .ln{font-size:15px;color:#D1D1D6}.m.card .ln:first-of-type{font-weight:600;font-size:16px;color:var(--ink);margin-top:4px}
+.m.card button{margin-top:10px;background:var(--blue);color:#fff;border-radius:18px;height:34px}
+.m.result.good{background:rgba(48,209,88,.16)}
+.m.result.warn{background:rgba(255,159,10,.16)}
+#say{display:flex;gap:8px;padding:8px 12px;border-top:1px solid var(--sep)}
+#say input{flex:1;min-width:0;height:36px;border-radius:18px;border:1px solid transparent;background:var(--g2);color:var(--ink);font:inherit;font-size:15px;padding:0 14px;outline:none}
+#say input:focus{border-color:var(--blue)}
+#say button{height:36px;border-radius:18px;background:var(--blue);color:#fff}
+
+/* steps: one grouped list */
+#down{padding:11px 14px;border-radius:12px;background:rgba(255,159,10,.14);color:var(--orange);font-weight:600;font-size:15px}
+#steps{display:flex;flex-direction:column;background:var(--g1);border-radius:14px;overflow:hidden}
+.step{position:relative;display:flex;align-items:center;gap:12px;height:40px;flex:none;padding:0 16px;border-radius:0;background:transparent;font:inherit;font-size:17px;font-weight:400;color:inherit;text-align:left;cursor:pointer;width:100%}
+.step + .step::before{content:"";position:absolute;left:38px;right:0;top:0;border-top:1px solid var(--sep)}
+.step:hover{filter:none;background:rgba(255,255,255,.04)}
+.step.sel{background:rgba(255,255,255,.07)}
+.step .code{font-size:13px;color:var(--blue);margin-left:6px}
+.step .w{margin-left:auto;font-size:15px;font-weight:500;color:var(--mute)}
+.undo{padding-left:42px}
+.undo::before{left:64px!important}
+.dot{width:10px;height:10px;border-radius:5px;border:1.5px solid var(--dim);flex:none}
+.done .dot{background:var(--green);border-color:var(--green)}
+.active .dot{background:var(--blue);border-color:var(--blue);box-shadow:0 0 0 4px rgba(10,132,255,.25)}.active .w{color:var(--blue)}
+.warn .dot,.failed .dot{background:var(--orange);border-color:var(--orange)}.warn .w,.failed .w{color:var(--orange)}
+.wait{color:var(--mute)}
+#spec{background:var(--g1);border-radius:14px;padding:12px 16px;font-family:var(--mono);font-size:13px;line-height:20px;white-space:pre-wrap;color:#D1D1D6}
+#spec .h{font-family:var(--font);font-size:13px;font-weight:600;color:var(--mute);margin-bottom:6px}
+#spec .n{color:var(--dim);display:inline-block;width:34px}
+
+/* the decision card: looks like the person's own app, in light mode */
+#act{display:flex;flex-direction:column;gap:6px}
+#act .scr{font-size:13px;font-weight:600;color:var(--mute)}
+#act .app{border-radius:14px;overflow:hidden;background:#fff;color:#1D1D1F;box-shadow:0 0 0 2px var(--blue),0 12px 32px rgba(0,0,0,.5)}
+#act .bar{display:flex;align-items:center;gap:8px;height:38px;padding:0 16px;background:#F5F5F7;border-bottom:1px solid #E5E5EA;font-size:13px;font-weight:600}
+#act .bar span{font-weight:400;color:#6E6E73}
+.dec{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.dec .t{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.dec .tag{align-self:flex-start;font-size:13px;font-weight:600;color:#C93400;background:#FFF1E0;border-radius:6px;padding:2px 8px}
+.dec .lead{font-size:16px;font-weight:600}
+.dec ul{margin:0;padding-left:18px;font-size:15px;line-height:22px;color:#3A3A3C}
+.dec .b{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.dec .b button{height:40px;background:#E9E9EB;color:#1D1D1F}
+.dec .b button.sug{background:#fff;box-shadow:inset 0 0 0 2px var(--blue);color:#0071E3}
+.dec .hint{align-self:center;font-size:13px;color:#6E6E73}
+.dec .note{font-size:13px;color:#6E6E73;border-top:1px solid #E5E5EA;padding-top:8px}
+.sect .clock{float:right;font-weight:400;color:var(--dim)}
+
+/* Cascade's systems (mock records) */
+#systems{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#systems .h{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--mute)}
+.sys{background:var(--g1);border-radius:12px;padding:9px 12px;min-height:58px}
+.sys .n{font-size:12px;font-weight:600;color:var(--mute)}
+.sys .v{font-size:15px;font-weight:500;margin-top:2px}.sys .v.none{color:var(--dim);font-weight:400}
+.sys .x{font-size:13px;color:var(--orange);margin-top:2px}
+.sys.off{opacity:.4}
+
+/* presenter controls: set apart from Cascade's software */
+#msg{min-height:22px;margin-top:auto;font-size:15px;color:var(--mute)}
+#ctl{background:var(--g1);border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;box-shadow:inset 0 0 0 1px var(--sep)}
+#ctl .lbl{width:100%;font-size:13px;font-weight:600;color:var(--mute)}
+#ctl .sw{display:flex;align-items:center;gap:10px;font-size:15px;margin-right:16px}
+#ctl .sw b{font-weight:600}
+#ctl .sw button{width:51px;height:31px;padding:2px;border-radius:16px;background:var(--g3);display:flex;justify-content:flex-start;transition:background .2s}
+#ctl .sw button span{width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+#ctl .sw button[aria-checked=true]{background:var(--green);justify-content:flex-end}
+#ctl .sw button#fail[aria-checked=false]{background:var(--orange)}
+#ctl .acts{width:100%;display:flex;flex-wrap:wrap;gap:8px}
+#ctl .acts button{height:34px;font-size:14px;border-radius:9px;padding:0 14px}
+#ctl .views{width:100%;display:flex;align-items:center;gap:2px;font-size:13px;color:var(--mute)}
+#ctl .views button{height:28px;font-size:13px;font-weight:500;padding:0 12px;border-radius:7px;background:transparent;color:var(--ink)}
+#ctl .views button:first-of-type{margin-left:8px}
+#ctl .views button.cur{background:var(--g3);font-weight:600}
+#ctl .views a{color:var(--blue);text-decoration:none;font-weight:500;margin-left:14px}
+#ctl .views a:first-of-type{margin-left:auto}
+
+/* right: the real LittleHorse dashboard */
+#lh{flex:1;display:flex;flex-direction:column;background:#fff}
+#frames{flex:1;position:relative}
+#frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}

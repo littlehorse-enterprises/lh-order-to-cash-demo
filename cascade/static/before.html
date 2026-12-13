@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Before · Cascade Industrial</title>
+<style>
+:root{--bg:#000;--g1:#1C1C1E;--g2:#2C2C2E;--g3:#3A3A3C;--sep:rgba(255,255,255,.09);--ink:#F5F5F7;--mute:#98989D;--dim:#636366;
+  --blue:#0A84FF;--orange:#FF9F0A;--red:#FF453A;--slate:#64D2FF;
+  --font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',system-ui,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;padding:40px 56px;gap:28px}
+.kick{font-size:15px;font-weight:600;color:var(--mute)}
+h1{margin:6px 0 6px;font-size:44px;font-weight:700;letter-spacing:-.025em}
+.lede{font-size:21px;color:var(--mute);margin:0;letter-spacing:-.01em}
+.lede i{color:var(--ink);font-style:normal}
+.tally{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.stat{background:var(--g1);border-radius:16px;padding:16px 20px}
+.stat .num{font-size:44px;font-weight:700;line-height:1.1;letter-spacing:-.02em;transition:color .3s}
+.stat .lab{font-size:15px;color:var(--mute);margin-top:2px}
+.stat.zero .num{color:var(--red)}
+.stat .num.idle{color:var(--g3)}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.track{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.track::before{content:"";position:absolute;left:6px;right:0;top:6px;border-top:1px solid var(--g3)}
+.stop{position:relative;display:flex;flex-direction:column;gap:10px}
+.stop .dot{width:13px;height:13px;border-radius:7px;background:var(--bg);border:1.5px solid var(--g3);transition:all .3s}
+.stop .lbl{font-size:15px;font-weight:600;color:var(--dim);transition:color .3s}
+.stop .lbl small{font-weight:400;font-size:13px;margin-left:6px}
+.stop.on .dot{background:var(--ink);border-color:var(--ink)}
+.stop.on.warn .dot{background:var(--orange);border-color:var(--orange)}
+.stop.on.wait .dot{background:var(--slate);border-color:var(--slate)}
+.stop.on.bad .dot{background:var(--red);border-color:var(--red)}
+.stop.on .lbl{color:var(--ink)}.stop.on .lbl small{color:var(--mute)}
+.stop.now .dot{box-shadow:0 0 0 5px rgba(245,245,247,.14)}
+.cards{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:16px;min-height:340px}
+.beat{display:flex;flex-direction:column}
+.card{flex:1;background:var(--g1);border-radius:18px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px;
+  opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s,background .3s,box-shadow .3s}
+.beat.on .card{opacity:1;transform:none}
+.beat.now .card{background:var(--g2);box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--mute);letter-spacing:-.01em;transition:opacity .3s}
+.start b{color:var(--ink);font-weight:600}
+.start.gone{opacity:0;pointer-events:none}
+.who{font-size:17px;font-weight:600}.who span{display:block;font-size:14px;font-weight:400;color:var(--mute)}
+.chan{align-self:flex-start;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:#D1D1D6;background:rgba(255,255,255,.08);border-radius:8px;padding:4px 9px}
+.chan svg{width:14px;height:14px}
+.what{font-size:16px;line-height:23px;color:#D1D1D6}
+.mark{align-self:flex-start;font-size:13px;font-weight:600;border-radius:8px;padding:4px 9px;color:var(--orange);background:rgba(255,159,10,.15)}
+.mark.bad{color:var(--red);background:rgba(255,69,58,.15)}
+.mark.wait{color:var(--slate);background:rgba(100,210,255,.13)}
+.map{font-size:14px;line-height:19px;color:var(--mute);margin-top:auto;padding-top:10px;border-top:1px solid var(--sep)}
+.map b{color:var(--blue);font-weight:600}
+.end{display:flex;align-items:center;gap:28px;opacity:0;visibility:hidden;transition:opacity .4s;min-height:84px}
+.end.on{opacity:1;visibility:visible}
+.end .big{font-size:34px;font-weight:700;letter-spacing:-.02em}
+.end .small{font-size:18px;color:var(--mute);margin-top:2px}
+.end a{margin-left:auto;font-size:18px;font-weight:600;color:#fff;background:var(--blue);border-radius:24px;padding:14px 26px;text-decoration:none;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:15px}
+.nav button{font:inherit;font-size:15px;font-weight:600;height:36px;padding:0 16px;border-radius:18px;border:0;background:var(--g2);color:var(--ink);cursor:pointer}
+.nav a{margin-left:auto;color:var(--blue);text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="kick">Before · The same order, run by hand</div>
+  <h1>Halvorsen Aggregates · $180,000 · net 30</h1>
+  <p class="lede">Cascade has a CRM and an ERP. The process <i>between</i> them runs on email, re-keying and memory.</p>
+</header>
+
+<section class="tally">
+  <div class="stat"><div class="num" id="t-days">0</div><div class="lab">days since the deal closed</div></div>
+  <div class="stat"><div class="num" id="t-wait">0</div><div class="lab">days of normal waiting</div></div>
+  <div class="stat"><div class="num" id="t-lost">0</div><div class="lab">days lost in the gaps</div></div>
+  <div class="stat"><div class="num" id="t-typed">0</div><div class="lab">times the order was re-keyed</div></div>
+  <div class="stat"><div class="num" id="t-errs">0</div><div class="lab">errors that reached the customer</div></div>
+  <div class="stat zero"><div class="num">0</div><div class="lab">people who could see the whole order</div></div>
+</section>
+
+<section class="stage">
+  <div class="track" id="track"></div>
+  <div class="cards" id="cards"><div class="start" id="start"><span>Monday morning. <b>Dana closes the deal.</b> Press → to follow the order.</span></div></div>
+</section>
+
+<section class="end" id="end">
+  <div><div class="big">Nobody had this view.</div>
+  <div class="small">9 days: 4 of normal waiting, 5 lost in the gaps between people and systems. The VP of Operations found out last.</div></div>
+  <a href="/">Same order, with LittleHorse →</a>
+</section>
+
+<nav class="nav">
+  <button type="button" id="back">← Back</button><button type="button" id="next">Next →</button>
+  <span id="hint">Press → or space to step through.</span>
+  <a href="/">Skip to the live demo</a>
+</nav>
+
+<script>
+const ICONS = {
+  email: '<path d="M3 6h18v12H3z"/><path d="M3 6l9 7 9-7"/>',
+  typed: '<rect x="2" y="7" width="20" height="11" rx="2"/><path d="M6 11h1M10 11h1M14 11h1M18 11h1M7 15h10"/>',
+  sign: '<path d="M4 20h16"/><path d="M14 4l4 4-9 9H5v-4z"/>',
+  phone: '<path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2"/>',
+};
+// One beat per click. kind: lost (amber), error (red), wait (normal waiting, blue-grey).
+// days = days since the deal closed; wait, lost, typed and errs add to the tally.
+const BEATS = [
+  {day: 'Mon', n: 1, who: 'Dana Whitfield', role: 'Account Executive', chan: 'email', chanLabel: 'CRM, then email',
+   what: 'Marks the deal Closed Won in the CRM, then emails finance for credit approval. The CRM doesn’t route approvals.',
+   days: 0},
+  {day: 'Wed', n: 3, who: 'Raj Patel', role: 'Finance Manager', chan: 'email', chanLabel: 'Email',
+   what: 'Back from two days at a customer site, finds the email. Nobody reminded him and nobody else could pick it up. Approves and forwards it to the order desk.',
+   kind: 'lost', mark: 'Lost · 2 days', map: 'Reminder, then hand-off to the finance team', days: 2, lost: 2},
+  {day: 'Thu', n: 4, who: 'Order desk', role: 'Order entry', chan: 'typed', chanLabel: 'Re-keyed: CRM to ERP',
+   what: 'Picks up the forward a day later and keys the order from the CRM into the ERP. The ERP is down for maintenance; the entry half-saves.',
+   kind: 'lost', mark: 'Outage · 1 day lost', map: 'The order waits out the outage and resumes; nobody re-keys it', days: 3, lost: 1, typed: 1},
+  {day: 'Fri', n: 5, who: 'Order desk', role: 'A second person', chan: 'typed', chanLabel: 'Re-keyed: CRM to ERP',
+   what: 'Sees no order, keys it again. The ERP’s duplicate check misses it: the PO number was typed differently. Two sales orders now exist.',
+   kind: 'error', mark: 'Duplicate · 1 day lost', map: 'Same order submitted twice: one order', days: 4, lost: 1, typed: 1},
+  {day: 'Fri to Tue', n: '5–9', who: 'Halvorsen Aggregates', role: 'Customer', chan: 'sign', chanLabel: 'Contract out for signature',
+   what: 'The contract waits for the customer’s signature. That’s normal: someone has to read it and sign.',
+   kind: 'wait', mark: 'Normal waiting · 4 days', map: 'Still a wait, but tracked, with a one-week deadline', days: 8, wait: 4},
+  {day: 'Next Wed', n: 10, who: 'Maya Okafor', role: 'VP of Operations', chan: 'phone', chanLabel: 'Phone call',
+   what: 'Halvorsen’s controller calls about two invoices for one order. Maya hears about the order for the first time, and nobody can tell her where it stands.',
+   kind: 'error', mark: 'Blind spot · 1 day lost', map: 'The LittleHorse view of the order', days: 9, lost: 1, errs: 1},
+];
+
+document.getElementById('track').innerHTML = BEATS.map((b, i) =>
+  `<div class="stop ${{lost: 'warn', error: 'bad', wait: 'wait'}[b.kind] || ''}" id="s${i}"><div class="dot"></div><div class="lbl">${b.day}<small>${typeof b.n === 'number' ? 'day ' + b.n : 'days ' + b.n}</small></div></div>`).join('');
+document.getElementById('cards').insertAdjacentHTML('beforeend', BEATS.map((b, i) => `
+  <div class="beat" id="b${i}">
+    <div class="card">
+      <div class="who">${b.who}<span>${b.role}</span></div>
+      <div class="chan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[b.chan]}</svg>${b.chanLabel}</div>
+      <div class="what">${b.what}</div>
+      ${b.mark ? `<div class="mark ${{error: 'bad', wait: 'wait'}[b.kind] || ''}">${b.mark}</div>` : ''}
+      ${b.map ? `<div class="map">In the demo: <b>${b.map}</b></div>` : ''}
+    </div>
+  </div>`).join(''));
+
+let at = 0;  // how many beats are showing; BEATS.length + 1 shows the closing line
+function draw() {
+  const shown = BEATS.slice(0, Math.min(at, BEATS.length));
+  BEATS.forEach((_, i) => {
+    const el = document.getElementById('b' + i);
+    el.classList.toggle('on', i < at);
+    el.classList.toggle('now', i === Math.min(at, BEATS.length) - 1 && at <= BEATS.length);
+    const stop = document.getElementById('s' + i);
+    stop.classList.toggle('on', i < at);
+    stop.classList.toggle('now', i === at - 1 && at <= BEATS.length);
+  });
+  document.getElementById('start').classList.toggle('gone', at > 0);
+  const sum = k => shown.reduce((a, b) => a + (b[k] || 0), 0);
+  document.getElementById('t-days').textContent = shown.length ? shown[shown.length - 1].days : 0;
+  document.getElementById('t-wait').textContent = sum('wait');
+  document.getElementById('t-lost').textContent = sum('lost');
+  document.getElementById('t-typed').textContent = sum('typed');
+  document.getElementById('t-errs').textContent = sum('errs');
+  // Labels that read wrong at 1 ("1 times"): [plural, singular]
+  const LABELS = {'t-typed': ['times the order was re-keyed', 'time the order was re-keyed'],
+                  't-errs': ['errors that reached the customer', 'error that reached the customer']};
+  Object.entries(LABELS).forEach(([id, [many, one]]) => {
+    const el = document.getElementById(id);
+    el.nextElementSibling.textContent = el.textContent === '1' ? one : many;
+  });
+  ['t-days', 't-wait', 't-lost', 't-typed', 't-errs'].forEach(id => { const el = document.getElementById(id); el.classList.toggle('idle', el.textContent === '0'); });
+  document.getElementById('end').classList.toggle('on', at > BEATS.length);
+  document.getElementById('hint').textContent = at > BEATS.length ? 'That was the order run by hand.' : 'Press → or space to step through.';
+}
+const go = d => { at = Math.max(0, Math.min(BEATS.length + 1, at + d)); draw(); };
+document.getElementById('next').onclick = () => go(1);
+document.getElementById('back').onclick = () => go(-1);
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(1); }
+  if (e.key === 'ArrowLeft') go(-1);
+});
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# what the demo writes while it runs
+*.log
+.last-order
+.last-order.tmp
+.demo-id*
+.demo.pid
+test-shots/
+
+# this machine
+.DS_Store
+.claude/

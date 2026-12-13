@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cascade Industrial · LittleHorse demo</title>
+<link rel="stylesheet" href="/app/app.css">
+</head>
+<body>
+<section id="biz">
+  <h1>Cascade Industrial · Business process</h1>
+  <div><div class="order" id="ordername">Halvorsen Aggregates</div><div class="sub" id="status">No order yet</div></div>
+  <div id="err" hidden></div>
+
+  <div id="chat">
+    <div class="hd"><h1>Chat</h1><div class="nm">Dana Whitfield · Account Executive</div><div class="sample">Scripted sample · fixed replies</div></div>
+    <div id="log"></div>
+    <form id="say"><input id="txt" aria-label="Message" value="Closed Halvorsen Aggregates, $180K, net 30"><button type="submit">Send</button></form>
+  </div>
+
+  <div class="sect">Order process<span class="clock">Demo time is compressed: 20 seconds here = 48 hours</span></div>
+  <div id="down" hidden>The workers are offline. The order is safe in LittleHorse, waiting where it stopped.</div>
+  <div id="steps"></div>
+  <div id="act" hidden></div>
+  <div id="spec" hidden></div>
+  <div id="systems"></div>
+
+  <div id="msg"></div>
+  <div id="ctl">
+    <div class="lbl">Presenter controls</div>
+    <div class="sw"><button type="button" role="switch" id="sys" aria-checked="true" aria-label="Workers online"><span></span></button><span>Workers <b id="sys-w">online</b></span></div>
+    <div class="sw"><button type="button" role="switch" id="fail" aria-checked="true" aria-label="Deposit transfer clears"><span></span></button><span>Deposit transfer <b id="fail-w">clears</b></span></div>
+    <div class="acts">
+      <button type="button" data-a="load">Load process changes</button>
+      <button type="button" data-a="revert">Revert process</button>
+      <button type="button" data-a="reset">Reset</button>
+    </div>
+    <div class="views">LittleHorse shows:
+      <button type="button" data-t="order">Order</button><button type="button" data-t="process">Process</button><button type="button" data-t="workers">Queue</button>
+      <a href="/before">Before page</a><a href="/how">How it's built</a>
+    </div>
+  </div>
+</section>
+<section id="lh"><div id="frames"></div></section>
+<script src="/app/app.js"></script>
+</body>
+</html>

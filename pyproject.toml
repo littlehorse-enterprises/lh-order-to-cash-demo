@@ -1,0 +1,38 @@
+[project]
+name = "cascade-demo"
+version = "0.1.0"
+description = "One order moving across people and systems, run by LittleHorse"
+readme = "README.md"
+requires-python = "==3.13.*"
+dependencies = ["littlehorse-client==1.3.0"]
+
+[dependency-groups]
+dev = ["mypy", "playwright", "pytest", "ruff", "shellcheck-py"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 88  # black style, as in the LittleHorse Python SDK
+extend-exclude = ["*.md"]  # rule-change.md's snippets are indented to paste into process.py
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I", "UP", "SIM", "ASYNC", "C4", "RUF"]
+ignore = [
+  "E501",  # the formatter wraps code; long strings and comments may stay long
+  "RUF001",  # the pages use typographic characters on purpose
+  "SIM108",  # a plain if/else reads better than a long one-line choice
+]
+
+[tool.ruff.lint.per-file-ignores]
+"process*.py" = ["F841"]  # an order's amount is declared for the live rule change to use
+
+[tool.mypy]  # the LittleHorse Python SDK's settings
+strict = true
+ignore_missing_imports = true
+disallow_untyped_calls = false
+warn_return_any = false
+disallow_subclassing_any = false

@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How it's built · Cascade Industrial</title>
+<style>
+:root{--bg:#000;--g1:#1C1C1E;--g2:#2C2C2E;--g3:#3A3A3C;--sep:rgba(255,255,255,.09);--ink:#F5F5F7;--mute:#98989D;--dim:#636366;
+  --blue:#0A84FF;--orange:#FF9F0A;--green:#30D158;--cyan:#64D2FF;--code:#121214;
+  --font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',system-ui,'Segoe UI',Roboto,sans-serif;
+  --mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;padding:22px 40px 14px;gap:16px;overflow:hidden}
+header{display:flex;align-items:flex-end;gap:24px}
+.kick{font-size:14px;font-weight:600;color:var(--mute)}
+h1{margin:4px 0 2px;font-size:32px;font-weight:700;letter-spacing:-.02em}
+.sub{font-size:15px;color:var(--mute)}.sub b{color:var(--ink);font-family:var(--mono);font-weight:500}
+.toggle{margin-left:auto;display:flex;background:var(--g1);border-radius:10px;padding:3px}
+.toggle button{font:inherit;font-size:14px;font-weight:500;height:32px;padding:0 16px;border:0;border-radius:8px;background:transparent;color:var(--mute);cursor:pointer}
+.toggle button.cur{background:var(--g3);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+main{flex:1;min-height:0;display:flex;gap:24px}
+.view{display:none;flex:1;min-height:0;gap:24px}
+body:not(.dev) #biz, body.dev #dev{display:flex}
+h2{margin:0 0 10px;font-size:15px;font-weight:600;color:var(--mute)}
+
+/* business view: the rules, then how LittleHorse keeps and runs them */
+.rules{flex:1.5;min-width:0;display:flex;flex-direction:column}
+.rules ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto}
+/* more than 8 rules (after the live rule change): tighter, so all of them still fit on one screen */
+.rules ol.many{gap:4px}
+.rules ol.many .rule{padding:5px 16px}
+.rules ol.many .rule .d{line-height:19px;margin-top:1px}
+.rule{display:grid;grid-template-columns:40px 1fr;gap:14px;background:var(--g1);border-radius:14px;padding:10px 16px;align-items:start}
+.rule .n{width:30px;height:30px;border-radius:50%;background:var(--g2);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;margin-top:2px}
+.rule .t{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.rule .k{font-size:12px;font-weight:500;color:var(--mute);background:rgba(255,255,255,.07);border-radius:6px;padding:2px 8px}
+.rule .d{font-size:15px;line-height:21px;color:#C7C7CC;margin-top:3px}
+.rule.new{background:rgba(255,159,10,.10);box-shadow:inset 0 0 0 1px rgba(255,159,10,.45)}
+.rule.new .n{background:var(--orange);color:#000}
+.rule.new .t::after{content:"New rule";font-size:12px;font-weight:600;color:var(--orange)}
+.stages{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0;overflow-y:auto}
+.stage{background:var(--g1);border-radius:14px;padding:16px 20px;margin-bottom:12px;position:relative}
+.stage .h{font-size:19px;font-weight:600;letter-spacing:-.01em;margin-bottom:6px}
+.stage .h span{color:var(--blue);margin-right:10px}
+.stage p{margin:0;font-size:15.5px;line-height:23px;color:#C7C7CC}
+.stage p b{color:var(--ink);font-weight:600}
+.stage:not(:last-child)::after{content:"";position:absolute;left:30px;bottom:-12px;width:1px;height:12px;background:var(--g3)}
+
+/* developer view: architecture on the left, the real code on the right */
+/* each column scrolls on its own when the window is too short for it */
+.arch{width:clamp(500px,46%,640px);flex:none;display:flex;flex-direction:column;gap:0;min-height:0;overflow-y:auto;padding:2px}
+.box{background:var(--g1);border-radius:14px;padding:12px 16px;cursor:pointer;transition:background .15s,box-shadow .15s}
+.box:hover{background:#232325}
+.box.on{box-shadow:0 0 0 2px var(--blue)}
+.box .bt{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.box .bs{font-size:13.5px;color:var(--mute);margin-top:2px}
+.box .bs code,.flow code{font-family:var(--mono);font-size:12.5px;color:#D1D1D6}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-family:var(--mono);font-size:12px;color:var(--ink);background:var(--g2);border-radius:7px;padding:4px 8px;cursor:pointer}
+.chip i{font-style:normal;color:var(--mute);margin-right:5px;font-family:var(--font);font-weight:600}
+.chip.on{box-shadow:0 0 0 1.5px var(--blue)}
+.chip.task{color:#D1D1D6;cursor:default}
+.kernel{background:linear-gradient(180deg,rgba(10,132,255,.16),rgba(10,132,255,.06)),var(--g1)}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.kgrid div{background:rgba(0,0,0,.35);border-radius:9px;padding:7px 10px;font-size:13.5px}
+.kgrid b{font-family:var(--mono);font-weight:600;font-size:12.5px}
+.row{display:flex;gap:12px}
+.row .kernel{flex:1}
+.dash{width:150px;flex:none;cursor:default;display:flex;flex-direction:column;justify-content:center}
+.flow{display:flex;align-items:center;gap:14px;padding:6px 0 6px 28px;font-size:13.5px;color:var(--mute);min-height:52px}
+.flow .ar{font-size:20px;color:var(--dim);width:18px;text-align:center}
+.flow .lab{display:flex;flex-direction:column;gap:2px}
+.flow .lab span{color:#C7C7CC}
+.flow .lab span i{font-style:normal;color:var(--blue);font-weight:600;margin-right:6px}
+.flow.on .lab span{color:var(--ink)}
+.mock{background:transparent;box-shadow:inset 0 0 0 1px var(--g3);cursor:default}
+.mock:hover{background:transparent}
+.real{font-size:13px;color:var(--mute);margin-top:auto;padding-top:10px;line-height:19px}
+
+.code{flex:1;min-width:0;display:flex;flex-direction:column;border-radius:14px;background:var(--code);overflow:hidden;box-shadow:inset 0 0 0 1px var(--sep)}
+.tabs{display:flex;gap:2px;padding:8px;background:var(--g1);border-bottom:1px solid var(--sep)}
+.tabs button{font:inherit;font-size:13.5px;font-weight:500;padding:6px 12px;border:0;border-radius:7px;background:transparent;color:var(--mute);cursor:pointer}
+.tabs button.cur{background:var(--g3);color:var(--ink);font-weight:600}
+.cap{padding:12px 20px 10px;font-size:14.5px;line-height:21px;color:#C7C7CC;border-bottom:1px solid var(--sep)}
+.body{flex:1;min-height:0;overflow:auto;padding:8px 0 10px}
+.file{font-family:var(--mono);font-size:12.5px;color:var(--mute);padding:8px 20px 4px}
+.grid{display:grid;grid-template-columns:48px 3px minmax(0,1fr) 290px;align-items:stretch}
+.grid.plain{grid-template-columns:48px 3px minmax(0,1fr)}
+.grid.plain .src{font-size:14px;line-height:20px}.grid.plain .ln{font-size:13px;line-height:20px}
+.ln{grid-column:1;text-align:right;padding-right:12px;font-family:var(--mono);font-size:11.5px;line-height:15px;color:#48484A}
+.blank{line-height:7px!important;font-size:7px!important}
+.bar{grid-column:2;border-radius:2px}
+.src{grid-column:3;font-family:var(--mono);font-size:12px;line-height:15px;white-space:pre;padding-left:14px;overflow:hidden;color:#E5E5EA;transition:background .2s}
+.src.hot{background:rgba(10,132,255,.14)}
+.src.newline{background:rgba(255,159,10,.09)}
+.bar.a{background:var(--blue)}.bar.b{background:var(--cyan)}.bar.new{background:var(--orange)}
+.note{grid-column:4;align-self:center;margin:2px 16px 2px 14px;padding:6px 10px;border-left:2px solid var(--blue);background:var(--g1);border-radius:0 8px 8px 0;font-size:12.5px;line-height:17px;color:#D1D1D6;transition:box-shadow .2s}
+.note.b{border-left-color:var(--cyan)}
+.note.new{border-left-color:var(--orange);background:rgba(255,159,10,.10)}
+.note.new::before{content:"New rule";display:block;font-size:11px;font-weight:600;color:var(--orange)}
+.note.hot{box-shadow:0 0 0 1.5px var(--blue)}
+/* Xcode's default dark theme */
+.kw{color:#FF7AB2;font-weight:600}.st{color:#FF8170}.cm{color:#7F8C98;font-style:italic}.lhc{color:#6BDFFF}
+footer{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--mute)}
+footer a{color:var(--blue);text-decoration:none} footer .r{margin-left:auto;display:flex;gap:16px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="kick">How it's built · Cascade Industrial on LittleHorse</div>
+    <h1 id="title">Cascade's order process, codified and executed by LittleHorse</h1>
+    <div class="sub" id="sub"></div>
+  </div>
+  <div class="toggle" role="group" aria-label="View"><button type="button" id="v-biz" class="cur">Business view</button><button type="button" id="v-dev">Developer view</button></div>
+</header>
+
+<main>
+  <section class="view" id="biz">
+    <div class="rules">
+      <h2>Cascade's rules for every order</h2>
+      <ol id="rules"></ol>
+    </div>
+    <div class="stages">
+      <h2>How LittleHorse handles them</h2>
+      <div class="stage"><div class="h"><span>1</span>Codified once</div>
+        <p>The rules on the left are Cascade's real order process, written as code and managed like the rest of Cascade's software. LittleHorse draws the same rules as a diagram anyone can follow.</p></div>
+      <div class="stage"><div class="h"><span>2</span>Kept, with every version</div>
+        <p>LittleHorse holds the official copy. A change becomes a new version. Orders already under way finish on the rules they started with.</p></div>
+      <div class="stage"><div class="h"><span>3</span>Executed for every order</div>
+        <p>Each order follows the rules on its own. People get their tasks, Cascade's systems get their work, and LittleHorse keeps time: reminders, escalations, waiting for the customer. If the code doing the work goes down, the order waits and carries on when it's back.</p></div>
+      <div class="stage"><div class="h"><span>4</span>On record</div>
+        <p>Every step of every order is kept: who decided what and when, each attempt, and how the order ended. Anyone can look up an order, or find every order that ended a certain way.</p></div>
+    </div>
+  </section>
+
+  <section class="view" id="dev">
+    <div class="arch">
+      <h2>Architecture</h2>
+      <div class="box" id="b-app" data-p="start">
+        <div class="bt">Cascade's app · application code</div>
+        <div class="bs">Python. The demo page, the order chat and the deal-closed webhook. Every LittleHorse call is in <code>cascade/engine.py</code>.</div>
+        <div class="chips">
+          <span class="chip" data-p="register"><i>1</i>PutWfSpec</span>
+          <span class="chip" data-p="start"><i>2</i>RunWf</span>
+          <span class="chip" data-p="people"><i>6</i>CompleteUserTaskRun</span>
+          <span class="chip" data-p="people"><i>6</i>PutCorrelatedEvent</span>
+        </div>
+      </div>
+      <div class="flow" id="f-api"><span class="ar">↓</span><div class="lab">
+        <span><i>1</i>Register the process &nbsp; <i>2</i>Start an order &nbsp; <i>6</i>People decide, the customer signs</span>
+        <code>gRPC · localhost:2023 · LHConfig()</code></div></div>
+      <div class="row">
+        <div class="box kernel" id="b-kernel" data-p="spec">
+          <div class="bt">LittleHorse Kernel 1.3.0</div>
+          <div class="bs">Stores the process and runs every order. State lives in Kafka and RocksDB; here, the <code>lh-standalone</code> container.</div>
+          <div class="kgrid">
+            <div>WfSpec <b id="kspec">cascade-demo-order</b></div>
+            <div>A WfRun per order · <b>ID = order no.</b></div>
+            <div>Task queues, retries, timeouts</div>
+            <div>Timers, user tasks, events</div>
+          </div>
+        </div>
+        <div class="box dash"><div class="bt">Dashboard</div><div class="bs">:8080. Reads the same API. The right side of the demo page.</div></div>
+      </div>
+      <div class="flow" id="f-work"><span class="ar">⇅</span><div class="lab">
+        <span><i>3</i>Hand out a task &nbsp; <i>5</i>Report the result</span>
+        <code>Workers connect out and poll: no inbound ports</code></div></div>
+      <div class="box" id="b-workers" data-p="worker">
+        <div class="bt">Task workers · cascade/steps.py</div>
+        <div class="bs">A separate process ("Workers" on the demo page). Run more copies to scale out.</div>
+        <div class="chips" id="taskdefs"></div>
+      </div>
+      <div class="flow"><span class="ar">↓</span><div class="lab"><span><i>4</i>Do the work</span><code>HTTP to Cascade's systems</code></div></div>
+      <div class="box mock">
+        <div class="bt">Cascade's systems · stand-ins for the demo</div>
+        <div class="bs">CRM, ERP, inventory and the bank. The credit brief and the chat replies are fixed samples.</div>
+      </div>
+      <div class="real">Real: the Kernel, the WfSpec, every run, timer, retry and user task, and the workers. Stand-ins: the systems the workers call.</div>
+    </div>
+    <div class="code">
+      <div class="tabs" id="tabs"></div>
+      <div class="cap" id="cap"></div>
+      <div class="body" id="body"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span id="foot"></span>
+  <span class="r"><a href="/before">Before page</a><a href="/">Back to the demo</a></span>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+let mode = 'biz', panel = 'spec', data = null;
+
+const LH = ['assign_user_task', 'schedule_reminder_task', 'release_to_group_on_deadline', 'wait_for_event', 'handle_exception',
+  'spawn_thread', 'wait_for_threads', 'execute', 'do_if', 'declare_str', 'declare_int', 'declare_json_obj', 'complete',
+  'RunWf', 'CompleteUserTaskRun', 'PutCorrelatedEvent', 'PutUserTaskDef', 'create_task_def', 'create_external_event_def',
+  'create_workflow_spec', 'Workflow', 'LHTaskWorker', 'LHTaskException', 'with_retry_policy', 'with_task_timeout_seconds'];
+const KW = ['def', 'async', 'await', 'return', 'raise', 'if', 'else', 'for', 'in', 'try', 'except', 'lambda', 'None', 'True', 'False', 'not', 'and', 'or'];
+const TOKEN = new RegExp(`(#.*$)|("(?:[^"\\\\]|\\\\.)*")|\\b(${LH.join('|')})\\b|\\b(${KW.join('|')})\\b`, 'g');
+function highlight(line) {
+  let out = '', last = 0;
+  line.replace(TOKEN, (m, cm, st, lh, kw, at) => {
+    out += esc(line.slice(last, at)) + `<span class="${cm ? 'cm' : st ? 'st' : lh ? 'lhc' : 'kw'}">${esc(m)}</span>`;
+    last = at + m.length;
+  });
+  return out + esc(line.slice(last));
+}
+
+function lines(rows, notes) {
+  const owner = {};
+  (notes || []).forEach((n, i) => { for (let l = n.start; l <= n.end; l++) owner[l] = i; });
+  let html = '', row = 1;
+  const rowOf = {};
+  rows.forEach(([n, text]) => {
+    rowOf[n] = row;
+    const i = owner[n], note = notes && notes[i];
+    const shade = note ? (note.new ? 'new' : i % 2 ? 'b' : 'a') : '';
+    const blank = text.trim() ? '' : ' blank';
+    html += `<div class="ln${blank}" style="grid-row:${row}">${blank ? '' : n}</div>` +
+      `<div class="bar ${shade}" style="grid-row:${row}"></div>` +
+      `<div class="src${blank}${note && note.new ? ' newline' : ''}" data-note="${note ? i : ''}" style="grid-row:${row}">${text.trim() ? highlight(text) : ' '}</div>`;
+    row++;
+  });
+  (notes || []).forEach((n, i) => {
+    html += `<div class="note ${n.new ? 'new' : i % 2 ? 'b' : ''}" data-note="${i}" style="grid-row:${rowOf[n.start]} / ${rowOf[n.end] + 1}">${esc(n.developer)}</div>`;
+  });
+  return `<div class="grid${notes ? '' : ' plain'}">${html}</div>`;
+}
+
+function drawBiz() {
+  $('rules').classList.toggle('many', data.notes.length > 8);
+  $('rules').innerHTML = data.notes.map((r, i) =>
+    `<li class="rule${r.new ? ' new' : ''}"><div class="n">${i + 1}</div><div><div class="t">${esc(r.title)}<span class="k">${esc(r.kind)}</span></div><div class="d">${esc(r.business)}</div></div></li>`).join('');
+}
+
+function drawDev() {
+  const p = data.panels.find(x => x.id === panel);
+  $('tabs').innerHTML = data.panels.map(x => `<button type="button" data-p="${x.id}" class="${x.id === panel ? 'cur' : ''}">${esc(x.tab)}</button>`).join('');
+  $('cap').textContent = p.caption;
+  if (p.id === 'spec') {
+    $('body').innerHTML = `<div class="file">process.py · registered as WfSpec ${esc(data.process)}, version ${esc(data.version)}</div>` + lines(p.parts[0].rows, data.notes);
+  } else if (p.text) {
+    $('body').innerHTML = lines(p.text.map((t, i) => [i + 1, t]));
+  } else {
+    $('body').innerHTML = p.parts.map(part => `<div class="file">${esc(part.file)}</div>` + lines(part.rows)).join('');
+  }
+  // light up the part of the picture this code belongs to
+  const on = {spec: ['b-kernel'], register: ['f-api'], start: ['b-app', 'f-api'], worker: ['b-workers', 'f-work'], people: ['b-app', 'f-api'], setup: []}[panel];
+  document.querySelectorAll('.arch .on').forEach(el => el.classList.remove('on'));
+  on.forEach(id => $(id).classList.add('on'));
+  document.querySelectorAll(`.arch .chip[data-p="${panel}"]`).forEach(el => el.classList.add('on'));
+  const hot = (i, v) => document.querySelectorAll(`#body [data-note="${i}"]`).forEach(el => el.classList.toggle('hot', v));
+  document.querySelectorAll('#body [data-note]').forEach(el => {
+    if (el.dataset.note === '') return;
+    el.onmouseenter = () => hot(el.dataset.note, true);
+    el.onmouseleave = () => hot(el.dataset.note, false);
+  });
+}
+
+function draw() {
+  if (!data) return;
+  const dev = mode === 'dev';
+  document.body.classList.toggle('dev', dev);
+  $('v-biz').classList.toggle('cur', !dev); $('v-dev').classList.toggle('cur', dev);
+  $('kspec').textContent = `${data.process} v${data.version}`;
+  $('taskdefs').innerHTML = data.task_defs.map(t => `<span class="chip task">${esc(t)}</span>`).join('');
+  $('title').textContent = dev ? "How Cascade's app talks to LittleHorse" : "Cascade's order process, codified and executed by LittleHorse";
+  $('sub').innerHTML = dev
+    ? `Every panel on the right is the demo's real code, read from disk just now · WfSpec <b>${esc(data.process)}</b> version <b>${esc(data.version)}</b> is live`
+    : 'The rules every order follows, and what LittleHorse does with them';
+  $('foot').textContent = dev
+    ? 'Click a box or a call on the left to see its code. Hover a note to light up its lines.'
+    : 'These rules follow process.py, so a rule change shows up here as soon as the file is saved.';
+  dev ? drawDev() : drawBiz();
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-p]');
+  if (!t || !data || mode !== 'dev') return;
+  panel = t.dataset.p; drawDev();
+});
+
+async function load() {
+  try {
+    const r = await fetch('/api/how');
+    if (!r.ok) throw new Error(r.statusText);
+    data = await r.json();
+  }
+  catch (e) { $('rules').innerHTML = '<li>Could not read the process: is the demo app running?</li>'; return; }
+  draw();
+}
+$('v-biz').onclick = () => { mode = 'biz'; draw(); };
+$('v-dev').onclick = () => { mode = 'dev'; draw(); };
+load();
+</script>
+</body>
+</html>

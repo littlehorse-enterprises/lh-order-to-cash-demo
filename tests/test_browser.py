@@ -1,5 +1,6 @@
 """What the prospect sees, checked in real Chrome at 1920 x 1080."""
 
+import re
 import time
 from pathlib import Path
 
@@ -120,7 +121,7 @@ def test_queue_view_shows_workers(page):
     frame = page.frame_locator("#frames iframe.shown")
     frame.get_by_text("Connected workers").wait_for()
     frame.get_by_text(
-        "Server 1.3.0"
+        re.compile(r"Server \d+\.\d+")
     ).wait_for()  # the pass-through works for the dashboard's own data calls
 
 

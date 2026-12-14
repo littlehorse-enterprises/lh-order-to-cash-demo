@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "One order moving across people and systems, run by LittleHorse"
 readme = "README.md"
 requires-python = "==3.13.*"
-dependencies = ["littlehorse-client==1.3.0"]
+dependencies = ["littlehorse-client==1.4.0"]
 
 [dependency-groups]
 dev = ["mypy", "playwright", "pytest", "ruff", "shellcheck-py"]

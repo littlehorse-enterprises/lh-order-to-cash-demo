@@ -1,14 +1,10 @@
 # Order to cash with LittleHorse
 
-One order moving across people and systems at Cascade Industrial, an equipment manufacturer. The order waits for a person to approve it and for the customer to sign, keeps going when the workers crash, and undoes itself when a payment bounces. You can change a rule while orders are running.
+One order moving across people and systems at Cascade Industrial, a fictional equipment manufacturer. The order waits for a person to approve it and for the customer to sign, keeps going when the workers crash, and undoes itself when a payment bounces. A rule can change while orders are running.
 
-The whole process is in [`process.py`](process.py), about 80 lines.
+![The demo page: the order's chat and steps on the left, the LittleHorse dashboard on the right](docs/demo-page.png)
 
-## Why use LittleHorse here?
-
-An order like this takes days and touches a salesperson, finance, the customer, the ERP, inventory and the bank. Each of those can be slow, offline or wrong. Without something that owns the order from start to finish, it ends up in email threads and spreadsheets, and nobody can say where it is.
-
-LittleHorse runs the process as code. It keeps each order's state, waits for people and events for as long as it takes, retries a step when its worker crashes or the system it calls fails, and runs the undo when a business step fails. The workers that talk to your systems stay ordinary functions.
+An order like this takes days and passes through a salesperson, finance, the customer, the ERP, inventory and the bank, any of which can be slow, offline or wrong. Here LittleHorse owns the order from start to finish: it keeps the order's state, waits for people and events as long as needed, retries failed steps, and runs the undo when a business step fails. The workers that call each system stay ordinary functions, and the whole process is [`process.py`](process.py), about 80 lines.
 
 ## What this example demonstrates
 
@@ -27,18 +23,26 @@ LittleHorse runs the process as code. It keeps each order's state, waits for peo
 - macOS or Linux with `bash`, `curl` and `pkill`
 - Docker
 - [uv](https://docs.astral.sh/uv/), which also installs the Python version the demo needs (3.13)
+- Optional: [`lhctl`](https://littlehorse.io/docs/server/developer-guide/install), the LittleHorse CLI
 - Ports 2023, 8080 and 9092 (LittleHorse) and 8090 (the demo) free
 - Google Chrome, only for the browser tests
 
+### Get the code
+
+```sh
+git clone https://github.com/littlehorse-enterprises/lh-order-to-cash-demo.git
+cd lh-order-to-cash-demo
+```
+
 ### Start LittleHorse
 
-The demo uses a local LittleHorse server in one container:
+The demo uses a local LittleHorse server in one container named `littlehorse`:
 
 ```sh
 docker run -d --name littlehorse --restart unless-stopped \
-  -e KAFKA_DATA_DIR=/data/kafka -v littlehorse-data:/data \
+  -v littlehorse-data:/data \
   -p 2023:2023 -p 8080:8080 -p 9092:9092 \
-  ghcr.io/littlehorse-enterprises/littlehorse/lh-standalone:1.3.0
+  ghcr.io/littlehorse-enterprises/littlehorse/lh-standalone:1.4.0
 ```
 
 The server takes up to a minute to be ready.
@@ -82,6 +86,7 @@ To change a rule while an order is running, follow [rule-change.md](rule-change.
 | `cascade/config.py` | Ports, names, timers and the story's numbers |
 | `cascade/static/` | The demo, before and How it's built pages |
 | `tests/` | API and browser tests against the running demo |
+| `docs/` | The screenshot in this README |
 
 There is no separate spec file: the SDK compiles `process.py` into the `cascade-demo-order` `WfSpec`, and LittleHorse stores it. To see it, click **Process** on the demo page, or run `lhctl get wfSpec cascade-demo-order`.
 
